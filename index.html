@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AWS用語4択クイズ（完全版・ショートカット対応）</title>
+<title>AWS用語4択クイズ（SAA/SAP 全100用語完全版）</title>
 <style>
   body { font-family: sans-serif; text-align: center; padding: 16px; background: #f4f4f9; margin: 0; }
   .card { background: white; max-width: 580px; margin: 0 auto; padding: 22px 18px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
@@ -54,7 +54,7 @@
 
 <div class="card">
   <div class="stats-bar">
-    <span id="mastered-count">習得済み: 0 / 0用語</span>
+    <span id="mastered-count">習得済み: 0 / 100用語</span>
     <div class="stats-actions">
       <button class="weak-list-btn" id="toggle-view-btn" onclick="toggleWeakListView()">📊 苦手一覧</button>
       <button class="reset-btn" onclick="resetProgress()">リセット</button>
@@ -66,7 +66,7 @@
       <div class="control-group">
         <span class="control-label">カテゴリー絞り込み</span>
         <select id="category-select" class="select-box" onchange="changeFilter()">
-          <option value="ALL">全カテゴリー（75用語）</option>
+          <option value="ALL">全カテゴリー（100用語）</option>
           <option value="ネットワーク">ネットワーク・配信</option>
           <option value="セキュリティ">セキュリティ・ID・監査</option>
           <option value="コンピューティング">コンピューティング・コンテナ</option>
@@ -127,7 +127,7 @@
 <script>
   const QUESTIONS_PER_ROUND = 10;
   const wordList = [
-    // --- ネットワーク ---
+    // --- ネットワーク (14用語) ---
     { category: "ネットワーク", word: "AWS Transit Gateway", answer: "多数のVPCとオンプレミスネットワークをハブ＆スポーク型で一元接続するサービス", tip: "VPC数が3つ以上になりVPCピアリングがメッシュ状で複雑化したらTransit Gatewayを選択します。リージョン間ピアリングも可能です。" },
     { category: "ネットワーク", word: "AWS PrivateLink", answer: "インターネットを経由せずVPCとAWSサービス・他社VPC間をプライベート接続する機能", tip: "CIDRが重複するVPC間や、SaaS/他アカウントの特定サービスだけをセキュアに公開・接続したい場合はVPCピアリングではなくPrivateLink（インターフェースエンドポイント）を使います。" },
     { category: "ネットワーク", word: "AWS Direct Connect", answer: "オンプレミスとAWS間をインターネットを介さず専用線で接続するサービス", tip: "帯域幅の安定・低レイテンシ・大容量データ転送が要件ならDirect Connect。ただし単体では暗号化されないため、暗号化要件がある場合は上にIPsec VPNを張ります。" },
@@ -138,8 +138,12 @@
     { category: "ネットワーク", word: "Amazon CloudFront", answer: "エッジロケーションを利用して静的・動的コンテンツを低レイテンシで配信するCDNサービス", tip: "S3の静的サイト配信やAPIの高速化、OAC（Origin Access Control）を使ったS3バケットの直接アクセス制限とセットで頻出します。" },
     { category: "ネットワーク", word: "AWS Network Firewall", answer: "VPC境界でステートフルなパケット検査やドメインフィルタリングを行うマネージドファイアウォール", tip: "セキュリティグループやNACLでは不可能な「送信先ドメイン名（FQDN）でのアウトバウンド制限」や「IDS/IPS（不正侵入検知・防御）」が要件ならNetwork Firewallです。" },
     { category: "ネットワーク", word: "VPC フローログ", answer: "VPC内のネットワークインターフェースを行き交うIPトラフィックのメタデータを記録する機能", tip: "「通信が拒否（REJECT）された原因の調査」や「異常なIP通信の監視」に出題されます。パケットの中身（ペイロード）までは記録しない点に注意。" },
+    { category: "ネットワーク", word: "Gateway Load Balancer (GWLB)", answer: "サードパーティ製の仮想セキュリティアプライアンス（FW・IDS/IPS・DPI）を透過的にスケール・配置するL3/L4ロードバランサー", tip: "「トラフィックを検査用アプライアンス群へ透過的にルーティングし、検査後に元の宛先へ戻したい」というSAPのセキュリティ設計で頻出です。" },
+    { category: "ネットワーク", word: "Amazon VPC Lattice", answer: "VPCやアカウントの境界を越えてマイクロサービス間の接続・L7ルーティング・認証を一元管理するサービス", tip: "Transit GatewayやPrivateLinkの複雑なネットワーク設定なしに、ECS・EKS・Lambda・EC2間のサービス間通信をシンプルに統合できます。" },
+    { category: "ネットワーク", word: "AWS Cloud WAN", answer: "オンプレミス拠点・SD-WAN・VPCをAWSグローバルネットワーク上で一元接続・ポリシー管理するマネージドWANサービス", tip: "多数のリージョンとオンプレミス拠点をまたぐグローバルネットワークを、単一のネットワークポリシーで自動ルーティングしたい場合に選びます。" },
+    { category: "ネットワーク", word: "VPC エンドポイント (ゲートウェイ型 / インターフェース型)", answer: "インターネットゲートウェイやNATを経由せずVPCからAWSサービスへプライベート接続する機能", tip: "S3とDynamoDB専用の「ゲートウェイ型（無料・ルートテーブル設定）」と、その他多くのサービスに対応する「インターフェース型（PrivateLink・ENI作成・有料）」の使い分けが必須です。" },
 
-    // --- セキュリティ ---
+    // --- セキュリティ前半 (11用語) ---
     { category: "セキュリティ", word: "AWS Organizations", answer: "複数のAWSアカウントを一元管理し、一括請求やSCPによる最大権限の制限を行うサービス", tip: "「ルートユーザーを含めた全ユーザーの特定操作（例：リージョン制限やCloudTrail停止禁止）を強制ブロックしたい」場合はOrganizationsのSCP（サービスコントロールポリシー）が正解です。" },
     { category: "セキュリティ", word: "AWS Control Tower", answer: "ベストプラクティスに基づいたセキュアなマルチアカウント環境（ランディングゾーン）を自動構築するサービス", tip: "Organizationsの上位ラッパーとして、ガードレール（予防的・発見的統制）や新規アカウント自動発行（Account Factory）を素早く整備したい時に選びます。" },
     { category: "セキュリティ", word: "AWS IAM Identity Center", answer: "複数のAWSアカウントやビジネスアプリへのシングルサインオン（SSO）を一元管理するサービス", tip: "旧AWS SSO。既存のActive DirectoryやOkta等の外部IdPと連携し、社員に複数AWSアカウントへの一時的な権限セットを付与する場合のベストプラクティスです。" },
@@ -151,6 +155,7 @@
     { category: "セキュリティ", word: "AWS WAF", answer: "SQLインジェクションやXSSなどのWeb攻撃からアプリを保護するWebアプリケーションファイアウォール", tip: "CloudFront、ALB、API Gateway、AppSyncの前段に配置し、IP制限・地理的制限・レートベース（HTTPフラッド対策）を行う際に使います。" },
     { category: "セキュリティ", word: "AWS Shield Advanced", answer: "高度なDDoS攻撃からの保護に加え、24時間体制の専門チーム対応やコスト保護を提供するサービス", tip: "L3/L4のDDoS攻撃への高度な保護、DDoS攻撃によるスケーリング費用の補償（コスト保護）、SRT（DDoS専門チーム）のサポートが要件ならAdvancedを選びます。" },
     { category: "セキュリティ", word: "AWS Firewall Manager", answer: "AWS Organizations配下の複数アカウントに対しWAFやShieldのルールを一元適用・管理するサービス", tip: "「新しく作成されたアカウントやALBに対しても、自動でWAFルールを漏れなく強制適用したい」というマルチアカウント統制の要件で登場します。" },
+    // --- セキュリティ後半 (11用語) ---
     { category: "セキュリティ", word: "Amazon GuardDuty", answer: "機械学習と脅威インテリジェンスを用いてAWSアカウントの悪意ある操作や不正アクセスを継続検出するサービス", tip: "CloudTrail、VPCフローログ、DNSログ等を自動分析し「仮想通貨マイニング」「不審なAPIコール」「Torノードからの通信」等の脅威を検知します。" },
     { category: "セキュリティ", word: "Amazon Inspector", answer: "EC2インスタンス、コンテナイメージ、Lambda関数のソフトウェア脆弱性やネットワーク露出を自動スキャンするサービス", tip: "GuardDutyは「ログからの不正挙動検知」、Inspectorは「OSやパッケージのCVE脆弱性・ポート開放診断」と役割が明確に分かれています。" },
     { category: "セキュリティ", word: "AWS Security Hub", answer: "GuardDutyやInspector等のセキュリティ検出結果を集約し、セキュリティ基準への準拠度を評価するサービス", tip: "マルチアカウント環境でGuardDuty・Inspector・Macie等のアラートを1画面に集約し、CISベンチマークやPCI-DSSへの準拠チェックを行うハブです。" },
@@ -159,9 +164,15 @@
     { category: "セキュリティ", word: "Amazon Macie", answer: "機械学習とパターンマッチングにより、S3内の個人情報（PII）などの機密データを自動検出するサービス", tip: "「S3バケット内にクレジットカード番号やマイナンバー等の個人情報（PII）が誤って保存されていないか自動スキャンしたい」場合の専用サービスです。" },
     { category: "セキュリティ", word: "Amazon Detective", answer: "セキュリティインシデントの根本原因を調査するため、ログデータを収集し視覚的なグラフで分析するサービス", tip: "GuardDutyやSecurity Hubで「脅威が見つかった後」に、関連する通信やAPIコールのつながりを可視化して根本原因調査（フォレンジック）をする際に使います。" },
     { category: "セキュリティ", word: "AWS Certificate Manager (ACM)", answer: "SSL/TLS証明書の発行・管理・自動更新を行い、ALBやCloudFrontへ簡単にデプロイするサービス", tip: "ACMで発行したパブリック証明書は「無料」かつ「自動更新」されます。ただしEC2インスタンスに直接インストールはできず、ALB・CloudFront・API Gateway等に紐づけて使います。" },
+    { category: "セキュリティ", word: "Amazon Cognito", answer: "Web・モバイルアプリの一般ユーザー向け認証・ソーシャルログイン（ユーザープール）とAWS一時権限発行（IDプール）を行うサービス", tip: "社員の社内SSOは「IAM Identity Center」、一般消費者（B2C）アプリのユーザー認証とS3/DynamoDBへの直接アクセス権限付与は「Cognito」です。" },
+    { category: "セキュリティ", word: "AWS IAM Roles Anywhere", answer: "オンプレミスや他社クラウドのサーバーがX.509証明書を使用してIAMロールを引き受け、一時的なAWS認証情報を取得する機能", tip: "「オンプレミスサーバーに長期的なIAMアクセスキーを保存せず、自社PKIの証明書を使って安全にS3やKMSへアクセスさせたい」場合のベストプラクティスです。" },
+    { category: "セキュリティ", word: "AWS Artifact / AWS Audit Manager", answer: "AWSのコンプライアンス認証レポート取得（Artifact）および監査証跡の自動収集・評価レポート作成（Audit Manager）を行うサービス", tip: "「監査人へ提出するためにAWSのISO 27001やSOC 2報告書をダウンロードしたい」と言われたらAWS Artifactが正解です。" },
 
-    // --- コンピューティング ---
+    // --- コンピューティング (14用語) ---
     { category: "コンピューティング", word: "Amazon EC2 Auto Scaling", answer: "負荷やスケジュールに応じてEC2インスタンスの数を自動的に増減させ、可用性とコストを最適化する機能", tip: "予測可能なスパイクには「スケジュールスケーリング」、過去の学習データから事前増強するなら「予測スケーリング」、CPU等の指標連動なら「ターゲット追跡スケーリング」を選びます。" },
+    { category: "コンピューティング", word: "EC2 プレイスメントグループ (クラスター / スプレッド / パーティション)", answer: "ワークロードの要件に応じてEC2インスタンスの物理的な配置戦略（密集配置または障害分離配置）を指定する機能", tip: "HPCの超低レイテンシ通信は「クラスター」、少数の重要インスタンスを別ハードウェアへ完全分離するなら「スプレッド」、HDFS/Kafka等の大規模分散システムは「パーティション」です。" },
+    { category: "コンピューティング", word: "Elastic Fabric Adapter (EFA)", answer: "HPCや分散機械学習向けにOSカーネルをバイパスしてノード間の超低レイテンシ・高スループット通信を実現するネットワークインターフェース", tip: "クラスタープレイスメントグループと組み合わせて、大規模な並列計算（MPI）や分散ディープラーニングの通信ボトルネックを解消する際に選びます。" },
+    { category: "コンピューティング", word: "AWS Local Zones / AWS Wavelength", answer: "大都市圏（Local Zones）や通信キャリアの5G網内（Wavelength）にAWSインフラを配置し超低レイテンシを実現するサービス", tip: "「リージョンから離れた大都市のエンドユーザーや5Gモバイル端末に対して、1桁ミリ秒の超低レイテンシでアプリを配信したい」要件で登場します。" },
     { category: "コンピューティング", word: "AWS Elastic Beanstalk", answer: "コードをアップロードするだけでEC2やLB、Auto Scaling等の環境構築からデプロイまで自動化するPaaS", tip: "「インフラ管理の手間を減らしつつ、基盤のEC2やOS設定へのアクセス権・カスタマイズ性も残したい」場合にApp RunnerやLambdaより優先されます。" },
     { category: "コンピューティング", word: "AWS Lambda", answer: "サーバー管理不要でイベント駆動のコードを実行でき、実行時間単位で課金されるサーバーレスサービス", tip: "最大実行時間は「15分」。15分を超えるバッチ処理や長時間常駐するプロセスには不向きで、その場合はFargateやAWS Batchを選択します。" },
     { category: "コンピューティング", word: "AWS Fargate", answer: "ECSやEKSにおいてサーバーやクラスターの管理を不要にするコンテナ向けサーバーレスコンピューティング", tip: "EC2起動タイプとの比較で頻出。「基盤EC2のパッチ適用やスケーリング管理を排除してコンテナを動かしたい」場合はFargateを選びます。" },
@@ -171,10 +182,12 @@
     { category: "コンピューティング", word: "AWS App Runner", answer: "ソースコードやコンテナイメージからインフラ知識不要でWebアプリやAPIを高速デプロイできるサービス", tip: "ECSやALB、Auto Scalingの構築すら不要で、最も少ない運用負荷でWebコンテナを素早く本番公開したい場合に最適です。" },
     { category: "コンピューティング", word: "AWS Batch", answer: "数千規模のバッチコンピューティングジョブを最適なコンピューティングリソースで自動実行・スケジューリングするサービス", tip: "「15分以上かかる大規模な並列バッチ処理」や「スポットインスタンスを活用してコスト最適に夜間バッチを回したい」要件で登場します。" },
     { category: "コンピューティング", word: "AWS Outposts", answer: "AWSのインフラとサービスをオンプレミスのデータセンターに設置し、一貫したハイブリッド環境を実現するサービス", tip: "工場のライン制御や医療機器など「データ主権や超低レイテンシ要件のため、どうしてもオンプレミス施設内に物理サーバーを置いてAWS APIで動かしたい」場合の解決策です。" },
-    // --- ストレージ ---
+    { category: "コンピューティング", word: "AWS Compute Optimizer", answer: "機械学習を用いて過去の使用率メトリクスを分析し、EC2・EBS・Lambda・ECSの最適なスペック・サイズを推奨するサービス", tip: "「メモリ使用率も含めてEC2のオーバープロビジョニングを検出し、最適なインスタンスタイプへ変更したい（CloudWatchエージェント連携）」要件で頻出です。" },
+    // --- ストレージ (11用語) ---
     { category: "ストレージ", word: "Amazon S3 Intelligent-Tiering", answer: "アクセスパターンの変化を自動監視し、最適なストレージ階層へデータを自動移動してコスト削減するS3クラス", tip: "「アクセスパターンが予測できない・変化するデータ」を、取り出し料金や分析オーバーヘッドなしで自動コスト最適化したい場合のベストプラクティスです。" },
     { category: "ストレージ", word: "Amazon S3 Glacier Deep Archive", answer: "年1〜2回程度のアクセス頻度で数時間の取り出し時間を許容する、最も低コストな長期アーカイブ用S3クラス", tip: "取り出しに「標準で12時間（大容量は48時間）」かかります。数分〜数時間以内に取り出す必要がある場合はGlacier Flexible Retrievalを選びます。" },
     { category: "ストレージ", word: "Amazon S3 オブジェクトロック", answer: "WORM（Write Once Read Many）モデルで一定期間または無期限にオブジェクトの削除・上書きを禁止する機能", tip: "「コンプライアンスモード」ではルートユーザーであっても保持期間中の削除・上書きが一切不可能になるため、法的監査やランサムウェア対策に必須です。" },
+    { category: "ストレージ", word: "Amazon S3 レプリケーション (CRR / SRR)", answer: "バージョニング有効なS3バケット間で、別リージョン（CRR）または同一リージョン（SRR）へオブジェクトを自動非同期複製する機能", tip: "「コンプライアンス要件で別リージョンへ自動複製したい」「異なるアカウントのバケットへ所有権を移してログ集約したい」場合に使います。既存オブジェクトの同期にはS3バッチレプリケーションを使います。" },
     { category: "ストレージ", word: "Amazon EBS", answer: "EC2インスタンスにアタッチして使用する、高パフォーマンスなブロックストレージサービス", tip: "原則1つのAZ内の1台のEC2にアタッチします（io2等のマルチアタッチを除く）。複数AZの多数のEC2から同時読み書きしたい場合はEFSを使います。" },
     { category: "ストレージ", word: "Amazon EFS", answer: "複数のEC2やコンテナから同時にマウント・共有できる、自動拡張型のフルマネージドNFSファイルシステム", tip: "Linux向けの共有ファイルストレージ（NFS）。複数AZにまたがってEC2やFargateタスクから同時にファイル共有する場合の定番です。" },
     { category: "ストレージ", word: "Amazon FSx for Windows File Server", answer: "SMBプロトコルやActive Directory統合に対応した、フルマネージドのネイティブWindowsファイルシステム", tip: "Windows環境からの共有ファイルアクセス（SMB・NTFSアクセス権・AD連携・DFS対応）が要件ならEFSではなくこちらを選びます。" },
@@ -183,18 +196,18 @@
     { category: "ストレージ", word: "AWS Storage Gateway", answer: "オンプレミス環境からS3などのAWSクラウドストレージへ低レイテンシでアクセスさせるハイブリッドストレージ", tip: "頻繁に使うデータはオンプレ側にキャッシュして高速アクセスし、全データはS3へ非同期保存する「ファイルゲートウェイ（S3 File Gateway）」が特に頻出です。" },
     { category: "ストレージ", word: "AWS Backup", answer: "EC2、EBS、RDS、DynamoDB、EFSなど複数のAWSサービスのバックアップを一元的に自動化・管理するサービス", tip: "複数サービス・複数アカウントにまたがるバックアップスケジュールの一元管理、クロスリージョンコピー、Vault Lockによる改ざん防止で出題されます。" },
 
-    // --- データベース ---
+    // --- データベース (10用語) ---
     { category: "データベース", word: "Amazon Aurora Global Database", answer: "複数のAWSリージョンにまたがり、1秒未満のレイテンシでレプリケーションを行う分散型リレーショナルDB", tip: "「ディザスタリカバリでRPO1秒未満・RTO1分未満のマルチリージョンDB」や「世界中の拠点からの高速なローカル読み取り」が要件ならAurora Global Databaseです。" },
     { category: "データベース", word: "Amazon Aurora Serverless", answer: "アプリケーションの需要に応じてデータベース容量を自動的に起動・シャットダウン・スケーリングするオンデマンド構成", tip: "「開発環境や利用頻度が不規則・間欠的なワークロードで、アイドル時のDBコストを最小化したい」場合にプロビジョンド型より適しています。" },
     { category: "データベース", word: "Amazon RDS Proxy", answer: "DB接続をプール・共有することで、Lambdaなどからの大量同時接続によるDB負荷軽減とフェイルオーバー高速化を図る機能", tip: "「Lambdaが急増した際にRDSのコネクション枯渇（Too many connections）を防ぎたい」「フェイルオーバー時間を最大66%短縮したい」場合の定番です。" },
     { category: "データベース", word: "Amazon DynamoDB", answer: "1桁ミリ秒のレイテンシと無制限のスケーラビリティを持つフルマネージドNoSQLキーバリューDB", tip: "グローバルテーブル機能を使えばマルチリージョン・マルチアクティブ構成（複数リージョンでの同時書き込み）も実現できます。" },
     { category: "データベース", word: "DynamoDB Accelerator (DAX)", answer: "DynamoDBの読み取りパフォーマンスをマイクロ秒単位まで高速化するフルマネージドインメモリキャッシュ", tip: "「DynamoDBの読み取りレイテンシをミリ秒からマイクロ秒に短縮したい（コード変更最小限）」ならDAX。複雑なクエリ結果のキャッシュや汎用用途ならElastiCacheです。" },
     { category: "データベース", word: "Amazon ElastiCache", answer: "RedisやMemcached互換のインメモリデータストアを提供し、DB負荷軽減やセッション管理に使うサービス", tip: "「EC2をAuto Scalingする際のステートレス化（セッション情報の外部保存）」や「RDSの読み取り負荷軽減（キャッシュアサイド）」で頻出します。" },
+    { category: "データベース", word: "Amazon MemoryDB", answer: "Redis互換のインメモリパフォーマンスに加え、マルチAZトランザクションログによる高いデータ耐久性を備えたプライマリDB", tip: "ElastiCache for Redisは「キャッシュ用途（データ消失を許容）」、MemoryDBは「マイクロ秒の応答速度と永続的なデータ耐久性の両方が必要なプライマリDB」と使い分けます。" },
     { category: "データベース", word: "Amazon Redshift", answer: "列指向ストレージと超並列処理（MPP）によりペタバイト規模の分析を行うデータウェアハウス（DWH）", tip: "OLTP（通常のトランザクション処理）はRDS/Aurora、OLAP（大規模な集計・BI分析クエリ）はRedshiftと使い分けます。" },
     { category: "データベース", word: "Amazon DocumentDB", answer: "JSONデータの保存・クエリ・インデックス作成が可能な、MongoDB互換のフルマネージドドキュメントDB", tip: "「オンプレミスのMongoDBワークロードを最小限のコード変更でフルマネージド環境へ移行したい」場合の選択肢です。" },
     { category: "データベース", word: "Amazon Neptune", answer: "SNSの人間関係や不正検出など、高度に接続されたデータセットを扱うフルマネージドグラフデータベース", tip: "「ソーシャルネットワークの友人推薦」「ナレッジグラフ」「複雑な取引関係からの不正検出」などデータ同士のつながり（エッジ）を高速探索するならNeptuneです。" },
-
-    // --- アプリ統合 ---
+    // --- アプリ統合 (7用語) ---
     { category: "アプリ統合", word: "Amazon SQS", answer: "マイクロサービスや分散システム間のメッセージを疎結合に送受信するフルマネージドメッセージキュー", tip: "注文処理など「重複排除と厳密な順序保証」が必要ならFIFOキュー、高いスループット重視なら標準キューを選択します。" },
     { category: "アプリ統合", word: "Amazon SNS", answer: "パブリッシャーから多数のサブスクライバーへプッシュ通知やメッセージを同時配信するPub/Subサービス", tip: "1つのイベントを複数のSQSキュー・Lambda・メール等へ同時並列配信する「ファンアウトパターン（SNS + 複数SQS）」は超頻出アーキテクチャです。" },
     { category: "アプリ統合", word: "Amazon EventBridge", answer: "AWSサービスやSaaS、独自アプリのイベントをルールに基づきルーティングするサーバーレスイベントバス", tip: "SNSよりも高度なイベントフィルタリング（JSON中身による条件分岐）、定期実行（cron）、Datadog/Zendesk等の外部SaaS連携が可能です。" },
@@ -203,28 +216,35 @@
     { category: "アプリ統合", word: "Amazon API Gateway", answer: "RESTful APIやWebSocket APIの作成・公開・保護・スロットリングを一元管理するフルマネージドサービス", tip: "バックエンド保護のための「使用量プラン・APIキー・スロットリング（流量制限）」や、双方向リアルタイム通信（WebSocket API）で出題されます。" },
     { category: "アプリ統合", word: "AWS AppSync", answer: "複数のデータソースに単一エンドポイントから安全にアクセスできるサーバーレスGraphQL APIサービス", tip: "「モバイルアプリで必要なフィールドだけを取得して通信量を減らしたい（GraphQL）」「オフライン時のデータ同期とリアルタイム更新」が要件ならAppSyncです。" },
 
-    // --- 分析・AI ---
+    // --- 分析・AI (9用語) ---
     { category: "分析・AI", word: "Amazon Kinesis Data Streams", answer: "クリックストリームやIoTログなどの大規模リアルタイムデータを継続的に収集・処理するサービス", tip: "シャード単位で容量管理し、複数コンシューマーによるリアルタイム並列処理やデータリプレイ（最大365日保持）が必要な場合に使います。" },
     { category: "分析・AI", word: "Amazon Data Firehose", answer: "ストリーミングデータをリアルタイムで変換・圧縮し、S3やRedshiftへ自動配信するフルマネージドサービス", tip: "旧Kinesis Data Firehose。「管理不要（サーバーレス）でストリーミングデータをS3やRedshiftへそのまま流し込みたい（準リアルタイム）」ならData Streamsよりこちらが簡単です。" },
     { category: "分析・AI", word: "AWS Glue", answer: "データカタログの作成と、分析用データの抽出・変換・ロード（ETL）をサーバーレスで実行するサービス", tip: "クローラーでS3データのスキーマを自動推論してデータカタログ化し、SparkベースのサーバーレスETLでParquet形式へ変換してAthenaのクエリを高速化する流れが定番です。" },
+    { category: "分析・AI", word: "AWS Lake Formation", answer: "S3上のデータレイク構築を自動化し、複数の分析サービス（Athena/Redshift/Glue等）に対してテーブル・列・行レベルの権限を一元管理するサービス", tip: "「S3バケットポリシーやIAMを個別に書かず、データレイクのデータに対して列単位・行単位のきめ細かなアクセス制御（PIIマスキング等）を行いたい」場合の正解です。" },
     { category: "分析・AI", word: "Amazon Athena", answer: "S3に保存されたデータに対して、サーバー構築不要で標準SQLを使って直接クエリ分析できるサービス", tip: "「S3上のログ（CloudTrailやALBログ）をDBにロードせず、アドホックにSQLで素早く分析したい」場合の最安・最速の選択肢です。" },
     { category: "分析・AI", word: "Amazon EMR", answer: "Apache SparkやHadoopなどのオープンソースフレームワークを用いて大規模データを分散処理するサービス", tip: "AWS Glueでは収まらない複雑なビッグデータ処理や、既存のオンプレHadoop/Sparkクラスターをそのまま移行して実行したい場合に選びます。" },
     { category: "分析・AI", word: "Amazon QuickSight", answer: "機械学習インサイトを備えた、サーバーレスでスケーラブルなクラウド型BI（ビジネスインテリジェンス）サービス", tip: "S3（Athena）やRedshiftのデータを可視化するBIツール。SPICEエンジンによる高速化や、閲覧者ごとの行レベルセキュリティ（RLS）も頻出です。" },
     { category: "分析・AI", word: "Amazon OpenSearch Service", answer: "ログ分析やリアルタイムのアプリケーション監視、全文検索を容易に実行できるマネージド検索・分析エンジン", tip: "「ECサイトの高度な全文検索エンジン」や「CloudWatch Logs/Firehoseからログを流してDashboardsでリアルタイム可視化」する用途で出題されます。" },
     { category: "分析・AI", word: "Amazon Bedrock", answer: "複数の基盤モデル（FM）を単一API経由で利用し、生成AIアプリケーションを構築できるフルマネージドサービス", tip: "自前データをベクトルDB連携して回答精度を高める「Knowledge Bases（RAG）」や、データを外部に学習させずセキュアに生成AIを使う要件で登場します。" },
 
-    // --- 移行・運用 ---
+    // --- 移行・運用 (13用語) ---
     { category: "移行・運用", word: "AWS Application Migration Service (MGN)", answer: "物理・仮想・他社クラウドサーバーをブロックレベルでレプリケーションし、最小ダウンタイムで移行するサービス", tip: "オンプレミスのサーバー群をOSやアプリごとそのままAWSへ移行（リホスト／リフト＆シフト）する際の現在の標準サービスです。" },
     { category: "移行・運用", word: "AWS Database Migration Service (DMS)", answer: "異種データベースエンジン間（OracleからAurora等）のデータ移行をダウンタイム最小限で実行するサービス", tip: "移行中も変更データキャプチャ（CDC）で継続同期できるため無停止に近い移行が可能。異種DB移行ではスキーマ変換ツール（SCT）とセットで使います。" },
     { category: "移行・運用", word: "AWS Elastic Disaster Recovery (DRS)", answer: "オンプレミスやクラウド上のサーバーを継続的にレプリケーションし、障害時に数分でフェイルオーバー復旧するサービス", tip: "平時は低コストなステージング領域（小規模EC2＋EBS）にデータ同期だけ行い、災害時のみ本番スペックのEC2を一斉起動する「パイロットライト／ウォームスタンバイ」の実装に最適です。" },
     { category: "移行・運用", word: "AWS DataSync", answer: "オンプレミスストレージとS3・EFS・FSx間の大量データ転送を高速化・自動化するオンラインデータ転送サービス", tip: "独自プロトコルによる高速転送・帯域制御・整合性検証・スケジュール実行が可能。Storage Gatewayは「継続的なハイブリッドアクセス」、DataSyncは「大量データの同期・移行」です。" },
     { category: "移行・運用", word: "AWS Snowball Edge", answer: "ネットワーク帯域が限られた環境からペタバイト規模のデータを物理デバイス経由でAWSへ移行するサービス", tip: "目安は「転送に1週間以上かかる大容量データ」や「船上・鉱山などネットワーク回線が貧弱な環境からのデータ移行」です。" },
     { category: "移行・運用", word: "AWS CloudFormation", answer: "インフラ構成をYAMLやJSONのテンプレート（IaC）で定義し、安全かつ再現性高く自動プロビジョニングするサービス", tip: "複数アカウント・複数リージョンへ一括展開する場合は「StackSets」、設定が手動変更されたか検知するなら「ドリフト検出」を使います。" },
+    { category: "移行・運用", word: "AWS Service Catalog", answer: "組織で承認されたITサービス（CloudFormationテンプレート等）をポートフォリオとしてカタログ化し、利用者がセルフサービスで安全にデプロイできるようにするサービス", tip: "「開発者に強力なIAM権限を与えずに、セキュリティ基準を満たした標準構成の環境だけをセルフサービスで起動させたい」というガバナンス要件で頻出です。" },
     { category: "移行・運用", word: "AWS Systems Manager", answer: "EC2やオンプレミスサーバーのパッチ適用・インベントリ収集・セキュアなシェル接続（Session Manager）を行う運用サービス", tip: "「踏み台サーバー（Bastion）やSSHポート（22番）を開放せずにEC2へログインしたい」場合はSystems Manager Session Managerがベストプラクティスです。" },
+    { category: "移行・運用", word: "AWS X-Ray", answer: "分散システムやマイクロサービスを流れるリクエストの経路と遅延をエンドツーエンドで可視化・トレースするサービス", tip: "「API Gateway → Lambda → DynamoDBと連携する処理のどこでレイテンシが発生しているか、サービスマップでボトルネックを特定したい」場合に選びます。" },
+    { category: "移行・運用", word: "Amazon CloudWatch Synthetics (Canary)", answer: "設定可能なスケジュールでスクリプト（Canary）を実行し、WebサイトやAPIエンドポイントの可用性・応答時間・リンク切れを監視する機能", tip: "実際のユーザーアクセスがない時間帯でも、外部からの疑似アクセスによってWebアプリの異常やUI崩れを早期検知したい場合に使います。" },
+    { category: "移行・運用", word: "AWS Fault Injection Service (FIS)", answer: "AWSワークロードに対して制御された障害実験（CPU負荷、APIスロットリング、AZ停止等）を実行し耐障害性を検証するカオスエンジニアリングサービス", tip: "「本番障害が起きる前に、意図的にEC2停止やネットワーク遅延を発生させてAuto Scalingやフェイルオーバーが正しく機能するかテストしたい」要件で登場します。" },
+    { category: "移行・運用", word: "Savings Plans / リザーブドインスタンス (RI)", answer: "1年または3年の継続利用をコミットすることでオンデマンド料金から最大72%割引を受けられる料金モデル", tip: "インスタンスファミリー・OS・リージョン・Fargate/Lambdaへの変更にも柔軟に割引が自動適用される「Compute Savings Plans」が現在の第一選択です。" },
     { category: "移行・運用", word: "AWS Trusted Advisor", answer: "コスト最適化、パフォーマンス、セキュリティ、耐障害性の観点からAWS環境を診断し改善推奨を提示するサービス", tip: "「使われていないEC2やIdle状態のRDSの検出」「サービスクォータ（上限）の監視」「S3バケットの公開チェック」などAWSベストプラクティスとの乖離を教えてくれます。" }
   ];
-  const MASTERED_STORAGE_KEY = "aws_saa_sap_mastered_v5";
-  const WRONG_COUNTS_STORAGE_KEY = "aws_saa_sap_wrong_counts_v5";
+
+  const MASTERED_STORAGE_KEY = "aws_saa_sap_100words_mastered_v1";
+  const WRONG_COUNTS_STORAGE_KEY = "aws_saa_sap_100words_wrong_v1";
 
   let currentCategory = "ALL";
   let currentMode = "normal";
@@ -238,12 +258,10 @@
   let isWeakListOpen = false;
   let isQuestionAnswered = false;
 
-  // 配列をシャッフルする関数
   function shuffle(array) {
     return array.slice().sort(() => Math.random() - 0.5);
   }
 
-  // 現在選択されているカテゴリーの用語リストを取得
   function getFilteredList() {
     if (currentCategory === "ALL") {
       return wordList;
@@ -251,14 +269,11 @@
     return wordList.filter(item => item.category === currentCategory);
   }
 
-  // 習得数の表示を更新
   function updateStats() {
     const targetList = getFilteredList();
     const masteredInCat = targetList.filter(item => masteredWords.includes(item.word)).length;
     document.getElementById("mastered-count").textContent = `習得済み: ${masteredInCat} / ${targetList.length}用語`;
   }
-
-  // 苦手一覧画面とクイズ画面の表示切り替え
   function toggleWeakListView() {
     isWeakListOpen = !isWeakListOpen;
     const quizView = document.getElementById("quiz-view");
@@ -277,7 +292,6 @@
     }
   }
 
-  // 苦手用語ランキングの描画
   function renderWeakList() {
     const container = document.getElementById("weak-list-container");
     const titleEl = document.getElementById("weak-list-title");
@@ -313,7 +327,6 @@
     });
   }
 
-  // フィルターやモード変更時の処理
   function changeFilter() {
     currentCategory = document.getElementById("category-select").value;
     currentMode = document.getElementById("mode-select").value;
@@ -321,9 +334,8 @@
     startNextSet();
   }
 
-  // 学習記録のリセット
   function resetProgress() {
-    if (confirm("習得済みデータと誤答回数履歴をすべてリセットして最初からやり直しますか？")) {
+    if (confirm("AWS版（全100用語）の習得済みデータと誤答回数履歴をすべてリセットしますか？")) {
       masteredWords = [];
       wrongCounts = {};
       localStorage.removeItem(MASTERED_STORAGE_KEY);
@@ -336,7 +348,6 @@
     }
   }
 
-  // 次のセットを開始（苦手用語の優先出題ロジック付き）
   function startNextSet() {
     const targetList = getFilteredList();
 
@@ -362,14 +373,12 @@
     startQuiz(nextBatch, false);
   }
 
-  // 選択中カテゴリーからランダム復習
   function startFreeRandomSet() {
     const targetList = getFilteredList();
     const nextBatch = shuffle(targetList).slice(0, QUESTIONS_PER_ROUND);
     startQuiz(nextBatch, false);
   }
 
-  // クイズの初期化・開始
   function startQuiz(words, review = false) {
     currentQueue = review ? shuffle(words) : words;
     wrongWords = [];
@@ -380,7 +389,6 @@
     loadQuestion();
   }
 
-  // 問題の読み込み
   function loadQuestion() {
     isQuestionAnswered = false;
     document.getElementById("feedback-area").style.display = "none";
@@ -442,7 +450,6 @@
       choicesDiv.appendChild(btn);
     });
   }
-  // 答え合わせ＆解説表示
   function checkAnswer(selectedBtn, selected, correctAnswer) {
     if (isQuestionAnswered) return;
     isQuestionAnswered = true;
@@ -483,7 +490,6 @@
     document.getElementById("feedback-area").style.display = "block";
   }
 
-  // 「次の問題へ」ボタン押下時の処理
   function goNextQuestion() {
     currentIndex++;
     if (currentIndex < currentQueue.length) {
@@ -493,7 +499,6 @@
     }
   }
 
-  // 1セット終わったときの処理
   function finishRound() {
     isQuestionAnswered = false;
     const choicesDiv = document.getElementById("choices");
@@ -546,7 +551,6 @@
     }
   }
 
-  // 苦手用語が0件のときの画面
   function showNoWeakWords() {
     isQuestionAnswered = false;
     const choicesDiv = document.getElementById("choices");
@@ -571,7 +575,6 @@
     choicesDiv.appendChild(btn);
   }
 
-  // 選択カテゴリーをすべて覚えきったときの画面
   function showAllComplete() {
     isQuestionAnswered = false;
     const choicesDiv = document.getElementById("choices");
@@ -582,7 +585,7 @@
     document.getElementById("wrong-badge").style.display = "none";
     document.getElementById("review-badge").style.display = "none";
 
-    const catTitle = currentCategory === "ALL" ? "全75用語" : `【${currentCategory}】`;
+    const catTitle = currentCategory === "ALL" ? "全100用語" : `【${currentCategory}】`;
     wordEl.className = "term-mode";
     wordEl.textContent = `🏆 ${catTitle} コンプリート！`;
     document.getElementById("progress").textContent = "完了";
@@ -600,12 +603,10 @@
     choicesDiv.appendChild(resetBtn);
   }
 
-  // ★PC用キーボードショートカット処理
   document.addEventListener("keydown", (e) => {
     if (isWeakListOpen) return;
     if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
 
-    // 1〜4キーで選択肢をクリック
     if (["1", "2", "3", "4"].includes(e.key) && !isQuestionAnswered) {
       const idx = parseInt(e.key, 10) - 1;
       const buttons = document.querySelectorAll(".choice-btn");
@@ -614,7 +615,6 @@
       }
     }
 
-    // EnterまたはSpaceキーで「次の問題へ」や「セット開始」をクリック
     if (e.key === "Enter" || e.key === " ") {
       const feedbackArea = document.getElementById("feedback-area");
       if (feedbackArea.style.display === "block") {
@@ -631,7 +631,6 @@
     }
   });
 
-  // 初回起動処理
   updateStats();
   startNextSet();
 </script>
