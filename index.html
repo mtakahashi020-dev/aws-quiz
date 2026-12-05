@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AWS用語4択クイズ（SAA/SAP 全100用語完全版）</title>
 <style>
-  body { font-family: sans-serif; text-align: center; padding: 16px; background: #f4f4f9; margin: 0; }
+  body { font-family: sans-serif; text-align: center; padding: 16px; background: #f0f4f8; margin: 0; }
   .card { background: white; max-width: 580px; margin: 0 auto; padding: 22px 18px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
   .stats-bar { background: #e9ecef; padding: 8px 12px; border-radius: 8px; font-size: 13px; color: #495057; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
   .stats-actions { display: flex; gap: 6px; }
-  .weak-list-btn { background: #232f3e; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .weak-list-btn { background: #0078d4; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; }
   .reset-btn { background: none; border: 1px solid #adb5bd; color: #6c757d; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
   .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; text-align: left; }
   .control-group { display: flex; flex-direction: column; gap: 4px; }
   .control-label { font-size: 11px; color: #666; font-weight: bold; }
-  .select-box { padding: 7px 8px; border-radius: 6px; border: 1px solid #ced4da; font-size: 13px; background: #fff; color: #232f3e; font-weight: bold; cursor: pointer; width: 100%; }
+  .select-box { padding: 7px 8px; border-radius: 6px; border: 1px solid #ced4da; font-size: 13px; background: #fff; color: #004578; font-weight: bold; cursor: pointer; width: 100%; }
   .header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #666; min-height: 24px; }
   .badges { display: flex; gap: 6px; align-items: center; }
   .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; color: white; }
@@ -22,32 +22,32 @@
   .badge-wrong { background: #e53e3e; }
   .badge-review { background: #ff9800; }
   .word-area { display: flex; justify-content: center; align-items: center; min-height: 80px; margin: 16px 0; padding: 0 8px; }
-  h1.term-mode { font-size: 24px; margin: 0; color: #232f3e; word-break: break-word; }
-  h1.desc-mode { font-size: 16px; line-height: 1.5; margin: 0; color: #232f3e; text-align: left; font-weight: bold; }
-  button.choice-btn { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 13px 15px; margin: 9px 0; font-size: 14px; line-height: 1.4; text-align: left; border: none; border-radius: 8px; background: #232f3e; color: white; cursor: pointer; transition: background 0.15s; }
-  button.choice-btn:active { background: #ff9900; color: #232f3e; }
+  h1.term-mode { font-size: 24px; margin: 0; color: #004578; word-break: break-word; }
+  h1.desc-mode { font-size: 16px; line-height: 1.5; margin: 0; color: #004578; text-align: left; font-weight: bold; }
+  button.choice-btn { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 13px 15px; margin: 9px 0; font-size: 14px; line-height: 1.4; text-align: left; border: none; border-radius: 8px; background: #004578; color: white; cursor: pointer; transition: background 0.15s; }
+  button.choice-btn:active { background: #0078d4; color: white; }
   button.choice-btn:disabled { background: #cbd5e0; color: #4a5568; cursor: not-allowed; }
   button.choice-btn.correct-choice { background: #2f855a !important; color: white !important; font-weight: bold; }
   button.choice-btn.wrong-choice { background: #c53030 !important; color: white !important; }
   .key-num { background: rgba(255,255,255,0.2); padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: bold; flex-shrink: 0; margin-top: 1px; }
   #feedback-area { display: none; margin-top: 15px; text-align: left; }
   #result { font-weight: bold; font-size: 16px; margin: 0 0 10px 0; line-height: 1.4; white-space: pre-line; text-align: center; }
-  .tip-box { background: #fffbeb; border-left: 4px solid #ff9900; padding: 12px 14px; border-radius: 6px; font-size: 13.5px; line-height: 1.5; color: #2d3748; margin-bottom: 12px; }
-  .tip-title { font-weight: bold; color: #b7791f; display: block; margin-bottom: 4px; font-size: 12px; }
-  .next-btn { background: #ff9900; color: #232f3e; font-weight: bold; border: none; padding: 14px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; }
-  .restart-btn { background: #ff9900; color: #232f3e; font-weight: bold; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
-  .sub-btn { background: #232f3e; color: white; font-weight: bold; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+  .tip-box { background: #ebf8ff; border-left: 4px solid #0078d4; padding: 12px 14px; border-radius: 6px; font-size: 13.5px; line-height: 1.5; color: #2d3748; margin-bottom: 12px; }
+  .tip-title { font-weight: bold; color: #005a9e; display: block; margin-bottom: 4px; font-size: 12px; }
+  .next-btn { background: #0078d4; color: white; font-weight: bold; border: none; padding: 14px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; }
+  .restart-btn { background: #0078d4; color: white; font-weight: bold; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+  .sub-btn { background: #004578; color: white; font-weight: bold; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
   .shortcut-hint { font-size: 11px; color: #888; margin-top: 14px; }
   #weak-list-view { display: none; text-align: left; }
   .weak-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px; }
-  .weak-header h2 { font-size: 18px; margin: 0; color: #232f3e; }
+  .weak-header h2 { font-size: 18px; margin: 0; color: #004578; }
   .weak-item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #fafafa; }
   .weak-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
-  .weak-word { font-weight: bold; font-size: 15px; color: #232f3e; }
+  .weak-word { font-weight: bold; font-size: 15px; color: #004578; }
   .weak-count-tag { background: #e53e3e; color: white; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 10px; flex-shrink: 0; }
   .weak-cat-tag { background: #edf2f7; color: #4a5568; font-size: 11px; padding: 2px 6px; border-radius: 4px; margin-right: 6px; }
   .weak-answer { font-size: 13px; color: #2d3748; margin-bottom: 6px; font-weight: bold; }
-  .weak-tip { font-size: 12.5px; color: #555; background: #fffbeb; padding: 8px; border-radius: 4px; border-left: 3px solid #ff9900; line-height: 1.4; }
+  .weak-tip { font-size: 12.5px; color: #555; background: #ebf8ff; padding: 8px; border-radius: 4px; border-left: 3px solid #0078d4; line-height: 1.4; }
 </style>
 </head>
 <body>
