@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS用語4択クイズ（完全版・ショートカット対応）</title>
+<style>
+  body { font-family: sans-serif; text-align: center; padding: 16px; background: #f4f4f9; margin: 0; }
+  .card { background: white; max-width: 580px; margin: 0 auto; padding: 22px 18px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+  .stats-bar { background: #e9ecef; padding: 8px 12px; border-radius: 8px; font-size: 13px; color: #495057; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .stats-actions { display: flex; gap: 6px; }
+  .weak-list-btn { background: #232f3e; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .reset-btn { background: none; border: 1px solid #adb5bd; color: #6c757d; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+  .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; text-align: left; }
+  .control-group { display: flex; flex-direction: column; gap: 4px; }
+  .control-label { font-size: 11px; color: #666; font-weight: bold; }
+  .select-box { padding: 7px 8px; border-radius: 6px; border: 1px solid #ced4da; font-size: 13px; background: #fff; color: #232f3e; font-weight: bold; cursor: pointer; width: 100%; }
+  .header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #666; min-height: 24px; }
+  .badges { display: flex; gap: 6px; align-items: center; }
+  .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; color: white; }
+  .badge-cat { background: #4a5568; }
+  .badge-wrong { background: #e53e3e; }
+  .badge-review { background: #ff9800; }
+  .word-area { display: flex; justify-content: center; align-items: center; min-height: 80px; margin: 16px 0; padding: 0 8px; }
+  h1.term-mode { font-size: 24px; margin: 0; color: #232f3e; word-break: break-word; }
+  h1.desc-mode { font-size: 16px; line-height: 1.5; margin: 0; color: #232f3e; text-align: left; font-weight: bold; }
+  button.choice-btn { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 13px 15px; margin: 9px 0; font-size: 14px; line-height: 1.4; text-align: left; border: none; border-radius: 8px; background: #232f3e; color: white; cursor: pointer; transition: background 0.15s; }
+  button.choice-btn:active { background: #ff9900; color: #232f3e; }
+  button.choice-btn:disabled { background: #cbd5e0; color: #4a5568; cursor: not-allowed; }
+  button.choice-btn.correct-choice { background: #2f855a !important; color: white !important; font-weight: bold; }
+  button.choice-btn.wrong-choice { background: #c53030 !important; color: white !important; }
+  .key-num { background: rgba(255,255,255,0.2); padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: bold; flex-shrink: 0; margin-top: 1px; }
+  #feedback-area { display: none; margin-top: 15px; text-align: left; }
+  #result { font-weight: bold; font-size: 16px; margin: 0 0 10px 0; line-height: 1.4; white-space: pre-line; text-align: center; }
+  .tip-box { background: #fffbeb; border-left: 4px solid #ff9900; padding: 12px 14px; border-radius: 6px; font-size: 13.5px; line-height: 1.5; color: #2d3748; margin-bottom: 12px; }
+  .tip-title { font-weight: bold; color: #b7791f; display: block; margin-bottom: 4px; font-size: 12px; }
+  .next-btn { background: #ff9900; color: #232f3e; font-weight: bold; border: none; padding: 14px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; }
+  .restart-btn { background: #ff9900; color: #232f3e; font-weight: bold; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+  .sub-btn { background: #232f3e; color: white; font-weight: bold; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+  .shortcut-hint { font-size: 11px; color: #888; margin-top: 14px; }
+  #weak-list-view { display: none; text-align: left; }
+  .weak-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px; }
+  .weak-header h2 { font-size: 18px; margin: 0; color: #232f3e; }
+  .weak-item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #fafafa; }
+  .weak-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+  .weak-word { font-weight: bold; font-size: 15px; color: #232f3e; }
+  .weak-count-tag { background: #e53e3e; color: white; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 10px; flex-shrink: 0; }
+  .weak-cat-tag { background: #edf2f7; color: #4a5568; font-size: 11px; padding: 2px 6px; border-radius: 4px; margin-right: 6px; }
+  .weak-answer { font-size: 13px; color: #2d3748; margin-bottom: 6px; font-weight: bold; }
+  .weak-tip { font-size: 12.5px; color: #555; background: #fffbeb; padding: 8px; border-radius: 4px; border-left: 3px solid #ff9900; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="stats-bar">
+    <span id="mastered-count">習得済み: 0 / 0用語</span>
+    <div class="stats-actions">
+      <button class="weak-list-btn" id="toggle-view-btn" onclick="toggleWeakListView()">📊 苦手一覧</button>
+      <button class="reset-btn" onclick="resetProgress()">リセット</button>
+    </div>
+  </div>
+
+  <div id="quiz-view">
+    <div class="controls-grid">
+      <div class="control-group">
+        <span class="control-label">カテゴリー絞り込み</span>
+        <select id="category-select" class="select-box" onchange="changeFilter()">
+          <option value="ALL">全カテゴリー（75用語）</option>
+          <option value="ネットワーク">ネットワーク・配信</option>
+          <option value="セキュリティ">セキュリティ・ID・監査</option>
+          <option value="コンピューティング">コンピューティング・コンテナ</option>
+          <option value="ストレージ">ストレージ</option>
+          <option value="データベース">データベース</option>
+          <option value="アプリ統合">アプリ統合・API</option>
+          <option value="分析・AI">データ分析・AI/ML</option>
+          <option value="移行・運用">移行・運用管理・IaC</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <span class="control-label">出題モード（苦手優先）</span>
+        <select id="mode-select" class="select-box" onchange="changeFilter()">
+          <option value="normal">用語 → 説明</option>
+          <option value="reverse">説明 → 用語（逆転）</option>
+          <option value="random">ランダム（ミックス）</option>
+          <option value="weak">苦手克服（誤答ありのみ）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="header">
+      <span id="progress">問題 1 / 10</span>
+      <div class="badges">
+        <span id="cat-badge" class="badge badge-cat">ネットワーク</span>
+        <span id="wrong-badge" class="badge badge-wrong" style="display:none;">誤答 0回</span>
+        <span id="review-badge" class="badge badge-review" style="display:none;">復習モード</span>
+      </div>
+    </div>
+
+    <div class="word-area">
+      <h1 id="word" class="term-mode">AWS Transit Gateway</h1>
+    </div>
+
+    <div id="choices"></div>
+
+    <div id="feedback-area">
+      <p id="result"></p>
+      <div class="tip-box">
+        <span class="tip-title">💡 試験での使い分け・重要ポイント</span>
+        <span id="tip-text"></span>
+      </div>
+      <button class="next-btn" id="next-btn" onclick="goNextQuestion()">次の問題へ ➔ (Enter)</button>
+    </div>
+
+    <div class="shortcut-hint">⌨️ PC操作: [1]〜[4]キーで回答 ／ [Enter]キーで次へ進む</div>
+  </div>
+
+  <div id="weak-list-view">
+    <div class="weak-header">
+      <h2 id="weak-list-title">📊 苦手用語ランキング（0件）</h2>
+      <button class="weak-list-btn" onclick="toggleWeakListView()">クイズに戻る</button>
+    </div>
+    <div id="weak-list-container"></div>
+  </div>
+</div>
+
+<script>
+  const QUESTIONS_PER_ROUND = 10;
+  const wordList = [
+    // --- ネットワーク ---
+    { category: "ネットワーク", word: "AWS Transit Gateway", answer: "多数のVPCとオンプレミスネットワークをハブ＆スポーク型で一元接続するサービス", tip: "VPC数が3つ以上になりVPCピアリングがメッシュ状で複雑化したらTransit Gatewayを選択します。リージョン間ピアリングも可能です。" },
+    { category: "ネットワーク", word: "AWS PrivateLink", answer: "インターネットを経由せずVPCとAWSサービス・他社VPC間をプライベート接続する機能", tip: "CIDRが重複するVPC間や、SaaS/他アカウントの特定サービスだけをセキュアに公開・接続したい場合はVPCピアリングではなくPrivateLink（インターフェースエンドポイント）を使います。" },
+    { category: "ネットワーク", word: "AWS Direct Connect", answer: "オンプレミスとAWS間をインターネットを介さず専用線で接続するサービス", tip: "帯域幅の安定・低レイテンシ・大容量データ転送が要件ならDirect Connect。ただし単体では暗号化されないため、暗号化要件がある場合は上にIPsec VPNを張ります。" },
+    { category: "ネットワーク", word: "AWS Site-to-Site VPN", answer: "オンプレミスネットワークとVPC間をインターネット経由の暗号化IPsecトンネルで接続するサービス", tip: "専用線（Direct Connect）が開通するまでのバックアップ回線や、迅速かつ低コストに暗号化接続を構築したい場合の第一選択です。" },
+    { category: "ネットワーク", word: "AWS Client VPN", answer: "リモートワーカーの端末からAWSやオンプレミスへOpenVPNベースで安全に接続するマネージドVPN", tip: "「拠点間」ならSite-to-Site VPN、「個人のPC/社員の外出先」からVPCやオンプレへ接続するならClient VPNを選びます。" },
+    { category: "ネットワーク", word: "AWS Global Accelerator", answer: "AWSグローバルネットワークとAnycast IPを使いトラフィックの経路を最適化・高速化するサービス", tip: "CloudFrontは「HTTP/HTTPSコンテンツのキャッシュ配信」、Global Acceleratorは「非HTTP（TCP/UDP、ゲーム、IoT等）や固定Anycast IPによる高速フェイルオーバー」が問われた時に選びます。" },
+    { category: "ネットワーク", word: "Amazon Route 53", answer: "加重・レイテンシ・フェイルオーバー等のルーティング機能を備えた高可用性クラウドDNSサービス", tip: "複数リージョン間のディザスタリカバリ（Active-Passive）には「フェイルオーバールーティング」、世界中のユーザーを最寄りリージョンへ誘導するなら「レイテンシベースルーティング」を使います。" },
+    { category: "ネットワーク", word: "Amazon CloudFront", answer: "エッジロケーションを利用して静的・動的コンテンツを低レイテンシで配信するCDNサービス", tip: "S3の静的サイト配信やAPIの高速化、OAC（Origin Access Control）を使ったS3バケットの直接アクセス制限とセットで頻出します。" },
+    { category: "ネットワーク", word: "AWS Network Firewall", answer: "VPC境界でステートフルなパケット検査やドメインフィルタリングを行うマネージドファイアウォール", tip: "セキュリティグループやNACLでは不可能な「送信先ドメイン名（FQDN）でのアウトバウンド制限」や「IDS/IPS（不正侵入検知・防御）」が要件ならNetwork Firewallです。" },
+    { category: "ネットワーク", word: "VPC フローログ", answer: "VPC内のネットワークインターフェースを行き交うIPトラフィックのメタデータを記録する機能", tip: "「通信が拒否（REJECT）された原因の調査」や「異常なIP通信の監視」に出題されます。パケットの中身（ペイロード）までは記録しない点に注意。" },
+
+    // --- セキュリティ ---
+    { category: "セキュリティ", word: "AWS Organizations", answer: "複数のAWSアカウントを一元管理し、一括請求やSCPによる最大権限の制限を行うサービス", tip: "「ルートユーザーを含めた全ユーザーの特定操作（例：リージョン制限やCloudTrail停止禁止）を強制ブロックしたい」場合はOrganizationsのSCP（サービスコントロールポリシー）が正解です。" },
+    { category: "セキュリティ", word: "AWS Control Tower", answer: "ベストプラクティスに基づいたセキュアなマルチアカウント環境（ランディングゾーン）を自動構築するサービス", tip: "Organizationsの上位ラッパーとして、ガードレール（予防的・発見的統制）や新規アカウント自動発行（Account Factory）を素早く整備したい時に選びます。" },
+    { category: "セキュリティ", word: "AWS IAM Identity Center", answer: "複数のAWSアカウントやビジネスアプリへのシングルサインオン（SSO）を一元管理するサービス", tip: "旧AWS SSO。既存のActive DirectoryやOkta等の外部IdPと連携し、社員に複数AWSアカウントへの一時的な権限セットを付与する場合のベストプラクティスです。" },
+    { category: "セキュリティ", word: "AWS RAM (Resource Access Manager)", answer: "サブネットやTransit GatewayなどのAWSリソースを複数のAWSアカウント間で安全に共有するサービス", tip: "VPCのサブネット共有、Transit Gateway、Route 53リゾルバールール、License Manager等をOrganizations内の別アカウントと重複作成せずに共有する時に使います。" },
+    { category: "セキュリティ", word: "AWS KMS", answer: "データ暗号化に使用する暗号化キー（CMK）の作成とライフサイクル管理を安全に行うサービス", tip: "S3・EBS・RDS等の暗号化キー管理や、クロスアカウントで暗号化AMI/スナップショットを共有する際のカスタマーマネージドキー（CMK）利用で頻出します。" },
+    { category: "セキュリティ", word: "AWS CloudHSM", answer: "FIPS 140-3 レベル3準拠の専用ハードウェアセキュリティモジュールをクラウド上で専有するサービス", tip: "KMSはマルチテナント型（共有ハードウェア）。金融・政府系コンプライアンスで「シングルテナントの専用ハードウェア（FIPS 140-2/3 Level 3）で鍵を完全自社管理」が要件ならCloudHSMです。" },
+    { category: "セキュリティ", word: "AWS Secrets Manager", answer: "DB認証情報やAPIキーなどのシークレットを安全に保管し、Lambda連携で自動ローテーションするサービス", tip: "Parameter Storeとの最大の違いは「RDS等のパスワード自動ローテーション機能（組み込み済み）」がある点。自動ローテーション要件があればSecrets Manager一択です。" },
+    { category: "セキュリティ", word: "AWS Systems Manager Parameter Store", answer: "設定データや階層化された文字列・暗号化パラメータを低コストで一元管理する機能", tip: "ローテーション不要なアプリ設定値やKMS暗号化文字列を低コスト（標準パラメータは無料）で管理したい場合に適しています。" },
+    { category: "セキュリティ", word: "AWS WAF", answer: "SQLインジェクションやXSSなどのWeb攻撃からアプリを保護するWebアプリケーションファイアウォール", tip: "CloudFront、ALB、API Gateway、AppSyncの前段に配置し、IP制限・地理的制限・レートベース（HTTPフラッド対策）を行う際に使います。" },
+    { category: "セキュリティ", word: "AWS Shield Advanced", answer: "高度なDDoS攻撃からの保護に加え、24時間体制の専門チーム対応やコスト保護を提供するサービス", tip: "L3/L4のDDoS攻撃への高度な保護、DDoS攻撃によるスケーリング費用の補償（コスト保護）、SRT（DDoS専門チーム）のサポートが要件ならAdvancedを選びます。" },
+    { category: "セキュリティ", word: "AWS Firewall Manager", answer: "AWS Organizations配下の複数アカウントに対しWAFやShieldのルールを一元適用・管理するサービス", tip: "「新しく作成されたアカウントやALBに対しても、自動でWAFルールを漏れなく強制適用したい」というマルチアカウント統制の要件で登場します。" },
+    { category: "セキュリティ", word: "Amazon GuardDuty", answer: "機械学習と脅威インテリジェンスを用いてAWSアカウントの悪意ある操作や不正アクセスを継続検出するサービス", tip: "CloudTrail、VPCフローログ、DNSログ等を自動分析し「仮想通貨マイニング」「不審なAPIコール」「Torノードからの通信」等の脅威を検知します。" },
+    { category: "セキュリティ", word: "Amazon Inspector", answer: "EC2インスタンス、コンテナイメージ、Lambda関数のソフトウェア脆弱性やネットワーク露出を自動スキャンするサービス", tip: "GuardDutyは「ログからの不正挙動検知」、Inspectorは「OSやパッケージのCVE脆弱性・ポート開放診断」と役割が明確に分かれています。" },
+    { category: "セキュリティ", word: "AWS Security Hub", answer: "GuardDutyやInspector等のセキュリティ検出結果を集約し、セキュリティ基準への準拠度を評価するサービス", tip: "マルチアカウント環境でGuardDuty・Inspector・Macie等のアラートを1画面に集約し、CISベンチマークやPCI-DSSへの準拠チェックを行うハブです。" },
+    { category: "セキュリティ", word: "AWS Config", answer: "AWSリソースの設定変更履歴を記録し、コンプライアンスルールへの準拠を継続的に評価・自動修復するサービス", tip: "「S3がパブリックになっていないか」「EBSが暗号化されているか」といったリソース設定の監査と、Systems Manager連携による自動修復で頻出します。" },
+    { category: "セキュリティ", word: "AWS CloudTrail", answer: "AWSアカウント内のAPIコールや操作履歴を監査ログとして記録・追跡するサービス", tip: "「誰が・いつ・どのIPから・どのリソースを削除/変更したか」という操作監査（ガバナンス・コンプライアンス）の要件では必ずCloudTrailを選びます。" },
+    { category: "セキュリティ", word: "Amazon Macie", answer: "機械学習とパターンマッチングにより、S3内の個人情報（PII）などの機密データを自動検出するサービス", tip: "「S3バケット内にクレジットカード番号やマイナンバー等の個人情報（PII）が誤って保存されていないか自動スキャンしたい」場合の専用サービスです。" },
+    { category: "セキュリティ", word: "Amazon Detective", answer: "セキュリティインシデントの根本原因を調査するため、ログデータを収集し視覚的なグラフで分析するサービス", tip: "GuardDutyやSecurity Hubで「脅威が見つかった後」に、関連する通信やAPIコールのつながりを可視化して根本原因調査（フォレンジック）をする際に使います。" },
+    { category: "セキュリティ", word: "AWS Certificate Manager (ACM)", answer: "SSL/TLS証明書の発行・管理・自動更新を行い、ALBやCloudFrontへ簡単にデプロイするサービス", tip: "ACMで発行したパブリック証明書は「無料」かつ「自動更新」されます。ただしEC2インスタンスに直接インストールはできず、ALB・CloudFront・API Gateway等に紐づけて使います。" },
+
+    // --- コンピューティング ---
+    { category: "コンピューティング", word: "Amazon EC2 Auto Scaling", answer: "負荷やスケジュールに応じてEC2インスタンスの数を自動的に増減させ、可用性とコストを最適化する機能", tip: "予測可能なスパイクには「スケジュールスケーリング」、過去の学習データから事前増強するなら「予測スケーリング」、CPU等の指標連動なら「ターゲット追跡スケーリング」を選びます。" },
+    { category: "コンピューティング", word: "AWS Elastic Beanstalk", answer: "コードをアップロードするだけでEC2やLB、Auto Scaling等の環境構築からデプロイまで自動化するPaaS", tip: "「インフラ管理の手間を減らしつつ、基盤のEC2やOS設定へのアクセス権・カスタマイズ性も残したい」場合にApp RunnerやLambdaより優先されます。" },
+    { category: "コンピューティング", word: "AWS Lambda", answer: "サーバー管理不要でイベント駆動のコードを実行でき、実行時間単位で課金されるサーバーレスサービス", tip: "最大実行時間は「15分」。15分を超えるバッチ処理や長時間常駐するプロセスには不向きで、その場合はFargateやAWS Batchを選択します。" },
+    { category: "コンピューティング", word: "AWS Fargate", answer: "ECSやEKSにおいてサーバーやクラスターの管理を不要にするコンテナ向けサーバーレスコンピューティング", tip: "EC2起動タイプとの比較で頻出。「基盤EC2のパッチ適用やスケーリング管理を排除してコンテナを動かしたい」場合はFargateを選びます。" },
+    { category: "コンピューティング", word: "Amazon ECS", answer: "Dockerコンテナのデプロイ・管理・スケーリングを容易にするAWS独自のコンテナオーケストレーションサービス", tip: "Kubernetesの知識やマルチクラウド移植性が不要で、AWSサービス（ALB、IAM、CloudWatch等）とシンプルに統合したい場合の第一選択です。" },
+    { category: "コンピューティング", word: "Amazon EKS", answer: "AWS上でコントロールプレーンをマネージド提供し、Kubernetesクラスターを運用できるサービス", tip: "「すでにオンプレミスでKubernetesを運用しておりそのまま移行したい」「マルチクラウド標準のK8sエコシステムを使いたい」場合はECSではなくEKSです。" },
+    { category: "コンピューティング", word: "Amazon ECR", answer: "Dockerコンテナイメージを安全に保存・管理・デプロイできるフルマネージドコンテナレジストリ", tip: "ECS/EKS/Lambdaへデプロイするコンテナイメージの保管庫。イメージの脆弱性スキャン（Inspector連携）やクロスリージョンレプリケーションも可能です。" },
+    { category: "コンピューティング", word: "AWS App Runner", answer: "ソースコードやコンテナイメージからインフラ知識不要でWebアプリやAPIを高速デプロイできるサービス", tip: "ECSやALB、Auto Scalingの構築すら不要で、最も少ない運用負荷でWebコンテナを素早く本番公開したい場合に最適です。" },
+    { category: "コンピューティング", word: "AWS Batch", answer: "数千規模のバッチコンピューティングジョブを最適なコンピューティングリソースで自動実行・スケジューリングするサービス", tip: "「15分以上かかる大規模な並列バッチ処理」や「スポットインスタンスを活用してコスト最適に夜間バッチを回したい」要件で登場します。" },
+    { category: "コンピューティング", word: "AWS Outposts", answer: "AWSのインフラとサービスをオンプレミスのデータセンターに設置し、一貫したハイブリッド環境を実現するサービス", tip: "工場のライン制御や医療機器など「データ主権や超低レイテンシ要件のため、どうしてもオンプレミス施設内に物理サーバーを置いてAWS APIで動かしたい」場合の解決策です。" },
+    // --- ストレージ ---
+    { category: "ストレージ", word: "Amazon S3 Intelligent-Tiering", answer: "アクセスパターンの変化を自動監視し、最適なストレージ階層へデータを自動移動してコスト削減するS3クラス", tip: "「アクセスパターンが予測できない・変化するデータ」を、取り出し料金や分析オーバーヘッドなしで自動コスト最適化したい場合のベストプラクティスです。" },
+    { category: "ストレージ", word: "Amazon S3 Glacier Deep Archive", answer: "年1〜2回程度のアクセス頻度で数時間の取り出し時間を許容する、最も低コストな長期アーカイブ用S3クラス", tip: "取り出しに「標準で12時間（大容量は48時間）」かかります。数分〜数時間以内に取り出す必要がある場合はGlacier Flexible Retrievalを選びます。" },
+    { category: "ストレージ", word: "Amazon S3 オブジェクトロック", answer: "WORM（Write Once Read Many）モデルで一定期間または無期限にオブジェクトの削除・上書きを禁止する機能", tip: "「コンプライアンスモード」ではルートユーザーであっても保持期間中の削除・上書きが一切不可能になるため、法的監査やランサムウェア対策に必須です。" },
+    { category: "ストレージ", word: "Amazon EBS", answer: "EC2インスタンスにアタッチして使用する、高パフォーマンスなブロックストレージサービス", tip: "原則1つのAZ内の1台のEC2にアタッチします（io2等のマルチアタッチを除く）。複数AZの多数のEC2から同時読み書きしたい場合はEFSを使います。" },
+    { category: "ストレージ", word: "Amazon EFS", answer: "複数のEC2やコンテナから同時にマウント・共有できる、自動拡張型のフルマネージドNFSファイルシステム", tip: "Linux向けの共有ファイルストレージ（NFS）。複数AZにまたがってEC2やFargateタスクから同時にファイル共有する場合の定番です。" },
+    { category: "ストレージ", word: "Amazon FSx for Windows File Server", answer: "SMBプロトコルやActive Directory統合に対応した、フルマネージドのネイティブWindowsファイルシステム", tip: "Windows環境からの共有ファイルアクセス（SMB・NTFSアクセス権・AD連携・DFS対応）が要件ならEFSではなくこちらを選びます。" },
+    { category: "ストレージ", word: "Amazon FSx for Lustre", answer: "機械学習やHPC向けに設計された、超高速・低レイテンシな分散ファイルシステム", tip: "「HPC（ハイパフォーマンスコンピューティング）」「機械学習の学習データ高速処理」「S3とシームレスに連携する超高速スクラッチストレージ」がキーワードです。" },
+    { category: "ストレージ", word: "Amazon FSx for NetApp ONTAP", answer: "ONTAPのスナップショットやクローン、重複排除機能を備えたマルチプロトコル対応の共有ストレージ", tip: "「Linux（NFS）とWindows（SMB）の両方から同時アクセスしたい」「オンプレNetAppのSnapMirrorでそのままクラウド移行したい」場合に最適です。" },
+    { category: "ストレージ", word: "AWS Storage Gateway", answer: "オンプレミス環境からS3などのAWSクラウドストレージへ低レイテンシでアクセスさせるハイブリッドストレージ", tip: "頻繁に使うデータはオンプレ側にキャッシュして高速アクセスし、全データはS3へ非同期保存する「ファイルゲートウェイ（S3 File Gateway）」が特に頻出です。" },
+    { category: "ストレージ", word: "AWS Backup", answer: "EC2、EBS、RDS、DynamoDB、EFSなど複数のAWSサービスのバックアップを一元的に自動化・管理するサービス", tip: "複数サービス・複数アカウントにまたがるバックアップスケジュールの一元管理、クロスリージョンコピー、Vault Lockによる改ざん防止で出題されます。" },
+
+    // --- データベース ---
+    { category: "データベース", word: "Amazon Aurora Global Database", answer: "複数のAWSリージョンにまたがり、1秒未満のレイテンシでレプリケーションを行う分散型リレーショナルDB", tip: "「ディザスタリカバリでRPO1秒未満・RTO1分未満のマルチリージョンDB」や「世界中の拠点からの高速なローカル読み取り」が要件ならAurora Global Databaseです。" },
+    { category: "データベース", word: "Amazon Aurora Serverless", answer: "アプリケーションの需要に応じてデータベース容量を自動的に起動・シャットダウン・スケーリングするオンデマンド構成", tip: "「開発環境や利用頻度が不規則・間欠的なワークロードで、アイドル時のDBコストを最小化したい」場合にプロビジョンド型より適しています。" },
+    { category: "データベース", word: "Amazon RDS Proxy", answer: "DB接続をプール・共有することで、Lambdaなどからの大量同時接続によるDB負荷軽減とフェイルオーバー高速化を図る機能", tip: "「Lambdaが急増した際にRDSのコネクション枯渇（Too many connections）を防ぎたい」「フェイルオーバー時間を最大66%短縮したい」場合の定番です。" },
+    { category: "データベース", word: "Amazon DynamoDB", answer: "1桁ミリ秒のレイテンシと無制限のスケーラビリティを持つフルマネージドNoSQLキーバリューDB", tip: "グローバルテーブル機能を使えばマルチリージョン・マルチアクティブ構成（複数リージョンでの同時書き込み）も実現できます。" },
+    { category: "データベース", word: "DynamoDB Accelerator (DAX)", answer: "DynamoDBの読み取りパフォーマンスをマイクロ秒単位まで高速化するフルマネージドインメモリキャッシュ", tip: "「DynamoDBの読み取りレイテンシをミリ秒からマイクロ秒に短縮したい（コード変更最小限）」ならDAX。複雑なクエリ結果のキャッシュや汎用用途ならElastiCacheです。" },
+    { category: "データベース", word: "Amazon ElastiCache", answer: "RedisやMemcached互換のインメモリデータストアを提供し、DB負荷軽減やセッション管理に使うサービス", tip: "「EC2をAuto Scalingする際のステートレス化（セッション情報の外部保存）」や「RDSの読み取り負荷軽減（キャッシュアサイド）」で頻出します。" },
+    { category: "データベース", word: "Amazon Redshift", answer: "列指向ストレージと超並列処理（MPP）によりペタバイト規模の分析を行うデータウェアハウス（DWH）", tip: "OLTP（通常のトランザクション処理）はRDS/Aurora、OLAP（大規模な集計・BI分析クエリ）はRedshiftと使い分けます。" },
+    { category: "データベース", word: "Amazon DocumentDB", answer: "JSONデータの保存・クエリ・インデックス作成が可能な、MongoDB互換のフルマネージドドキュメントDB", tip: "「オンプレミスのMongoDBワークロードを最小限のコード変更でフルマネージド環境へ移行したい」場合の選択肢です。" },
+    { category: "データベース", word: "Amazon Neptune", answer: "SNSの人間関係や不正検出など、高度に接続されたデータセットを扱うフルマネージドグラフデータベース", tip: "「ソーシャルネットワークの友人推薦」「ナレッジグラフ」「複雑な取引関係からの不正検出」などデータ同士のつながり（エッジ）を高速探索するならNeptuneです。" },
+
+    // --- アプリ統合 ---
+    { category: "アプリ統合", word: "Amazon SQS", answer: "マイクロサービスや分散システム間のメッセージを疎結合に送受信するフルマネージドメッセージキュー", tip: "注文処理など「重複排除と厳密な順序保証」が必要ならFIFOキュー、高いスループット重視なら標準キューを選択します。" },
+    { category: "アプリ統合", word: "Amazon SNS", answer: "パブリッシャーから多数のサブスクライバーへプッシュ通知やメッセージを同時配信するPub/Subサービス", tip: "1つのイベントを複数のSQSキュー・Lambda・メール等へ同時並列配信する「ファンアウトパターン（SNS + 複数SQS）」は超頻出アーキテクチャです。" },
+    { category: "アプリ統合", word: "Amazon EventBridge", answer: "AWSサービスやSaaS、独自アプリのイベントをルールに基づきルーティングするサーバーレスイベントバス", tip: "SNSよりも高度なイベントフィルタリング（JSON中身による条件分岐）、定期実行（cron）、Datadog/Zendesk等の外部SaaS連携が可能です。" },
+    { category: "アプリ統合", word: "AWS Step Functions", answer: "複数のLambda関数やAWSサービスをステートマシン（視覚的ワークフロー）で連携・制御するサービス", tip: "「エラー時のリトライ・分岐処理」「人間の承認待ち（最大1年間待機）を含む業務フロー」「複数のマイクロサービス間のSagaパターン実装」で選びます。" },
+    { category: "アプリ統合", word: "Amazon MQ", answer: "既存のメッセージブローカー（ActiveMQやRabbitMQ）をクラウドへ容易に移行できるマネージドブローカーサービス", tip: "新規開発ならSQS/SNSが推奨ですが、「既存オンプレアプリがJMS・AMQP・MQTT等の標準プロトコルを使っており、アプリを書き換えずに移行したい」場合はAmazon MQです。" },
+    { category: "アプリ統合", word: "Amazon API Gateway", answer: "RESTful APIやWebSocket APIの作成・公開・保護・スロットリングを一元管理するフルマネージドサービス", tip: "バックエンド保護のための「使用量プラン・APIキー・スロットリング（流量制限）」や、双方向リアルタイム通信（WebSocket API）で出題されます。" },
+    { category: "アプリ統合", word: "AWS AppSync", answer: "複数のデータソースに単一エンドポイントから安全にアクセスできるサーバーレスGraphQL APIサービス", tip: "「モバイルアプリで必要なフィールドだけを取得して通信量を減らしたい（GraphQL）」「オフライン時のデータ同期とリアルタイム更新」が要件ならAppSyncです。" },
+
+    // --- 分析・AI ---
+    { category: "分析・AI", word: "Amazon Kinesis Data Streams", answer: "クリックストリームやIoTログなどの大規模リアルタイムデータを継続的に収集・処理するサービス", tip: "シャード単位で容量管理し、複数コンシューマーによるリアルタイム並列処理やデータリプレイ（最大365日保持）が必要な場合に使います。" },
+    { category: "分析・AI", word: "Amazon Data Firehose", answer: "ストリーミングデータをリアルタイムで変換・圧縮し、S3やRedshiftへ自動配信するフルマネージドサービス", tip: "旧Kinesis Data Firehose。「管理不要（サーバーレス）でストリーミングデータをS3やRedshiftへそのまま流し込みたい（準リアルタイム）」ならData Streamsよりこちらが簡単です。" },
+    { category: "分析・AI", word: "AWS Glue", answer: "データカタログの作成と、分析用データの抽出・変換・ロード（ETL）をサーバーレスで実行するサービス", tip: "クローラーでS3データのスキーマを自動推論してデータカタログ化し、SparkベースのサーバーレスETLでParquet形式へ変換してAthenaのクエリを高速化する流れが定番です。" },
+    { category: "分析・AI", word: "Amazon Athena", answer: "S3に保存されたデータに対して、サーバー構築不要で標準SQLを使って直接クエリ分析できるサービス", tip: "「S3上のログ（CloudTrailやALBログ）をDBにロードせず、アドホックにSQLで素早く分析したい」場合の最安・最速の選択肢です。" },
+    { category: "分析・AI", word: "Amazon EMR", answer: "Apache SparkやHadoopなどのオープンソースフレームワークを用いて大規模データを分散処理するサービス", tip: "AWS Glueでは収まらない複雑なビッグデータ処理や、既存のオンプレHadoop/Sparkクラスターをそのまま移行して実行したい場合に選びます。" },
+    { category: "分析・AI", word: "Amazon QuickSight", answer: "機械学習インサイトを備えた、サーバーレスでスケーラブルなクラウド型BI（ビジネスインテリジェンス）サービス", tip: "S3（Athena）やRedshiftのデータを可視化するBIツール。SPICEエンジンによる高速化や、閲覧者ごとの行レベルセキュリティ（RLS）も頻出です。" },
+    { category: "分析・AI", word: "Amazon OpenSearch Service", answer: "ログ分析やリアルタイムのアプリケーション監視、全文検索を容易に実行できるマネージド検索・分析エンジン", tip: "「ECサイトの高度な全文検索エンジン」や「CloudWatch Logs/Firehoseからログを流してDashboardsでリアルタイム可視化」する用途で出題されます。" },
+    { category: "分析・AI", word: "Amazon Bedrock", answer: "複数の基盤モデル（FM）を単一API経由で利用し、生成AIアプリケーションを構築できるフルマネージドサービス", tip: "自前データをベクトルDB連携して回答精度を高める「Knowledge Bases（RAG）」や、データを外部に学習させずセキュアに生成AIを使う要件で登場します。" },
+
+    // --- 移行・運用 ---
+    { category: "移行・運用", word: "AWS Application Migration Service (MGN)", answer: "物理・仮想・他社クラウドサーバーをブロックレベルでレプリケーションし、最小ダウンタイムで移行するサービス", tip: "オンプレミスのサーバー群をOSやアプリごとそのままAWSへ移行（リホスト／リフト＆シフト）する際の現在の標準サービスです。" },
+    { category: "移行・運用", word: "AWS Database Migration Service (DMS)", answer: "異種データベースエンジン間（OracleからAurora等）のデータ移行をダウンタイム最小限で実行するサービス", tip: "移行中も変更データキャプチャ（CDC）で継続同期できるため無停止に近い移行が可能。異種DB移行ではスキーマ変換ツール（SCT）とセットで使います。" },
+    { category: "移行・運用", word: "AWS Elastic Disaster Recovery (DRS)", answer: "オンプレミスやクラウド上のサーバーを継続的にレプリケーションし、障害時に数分でフェイルオーバー復旧するサービス", tip: "平時は低コストなステージング領域（小規模EC2＋EBS）にデータ同期だけ行い、災害時のみ本番スペックのEC2を一斉起動する「パイロットライト／ウォームスタンバイ」の実装に最適です。" },
+    { category: "移行・運用", word: "AWS DataSync", answer: "オンプレミスストレージとS3・EFS・FSx間の大量データ転送を高速化・自動化するオンラインデータ転送サービス", tip: "独自プロトコルによる高速転送・帯域制御・整合性検証・スケジュール実行が可能。Storage Gatewayは「継続的なハイブリッドアクセス」、DataSyncは「大量データの同期・移行」です。" },
+    { category: "移行・運用", word: "AWS Snowball Edge", answer: "ネットワーク帯域が限られた環境からペタバイト規模のデータを物理デバイス経由でAWSへ移行するサービス", tip: "目安は「転送に1週間以上かかる大容量データ」や「船上・鉱山などネットワーク回線が貧弱な環境からのデータ移行」です。" },
+    { category: "移行・運用", word: "AWS CloudFormation", answer: "インフラ構成をYAMLやJSONのテンプレート（IaC）で定義し、安全かつ再現性高く自動プロビジョニングするサービス", tip: "複数アカウント・複数リージョンへ一括展開する場合は「StackSets」、設定が手動変更されたか検知するなら「ドリフト検出」を使います。" },
+    { category: "移行・運用", word: "AWS Systems Manager", answer: "EC2やオンプレミスサーバーのパッチ適用・インベントリ収集・セキュアなシェル接続（Session Manager）を行う運用サービス", tip: "「踏み台サーバー（Bastion）やSSHポート（22番）を開放せずにEC2へログインしたい」場合はSystems Manager Session Managerがベストプラクティスです。" },
+    { category: "移行・運用", word: "AWS Trusted Advisor", answer: "コスト最適化、パフォーマンス、セキュリティ、耐障害性の観点からAWS環境を診断し改善推奨を提示するサービス", tip: "「使われていないEC2やIdle状態のRDSの検出」「サービスクォータ（上限）の監視」「S3バケットの公開チェック」などAWSベストプラクティスとの乖離を教えてくれます。" }
+  ];
+  const MASTERED_STORAGE_KEY = "aws_saa_sap_mastered_v5";
+  const WRONG_COUNTS_STORAGE_KEY = "aws_saa_sap_wrong_counts_v5";
+
+  let currentCategory = "ALL";
+  let currentMode = "normal";
+  let masteredWords = JSON.parse(localStorage.getItem(MASTERED_STORAGE_KEY)) || [];
+  let wrongCounts = JSON.parse(localStorage.getItem(WRONG_COUNTS_STORAGE_KEY)) || {};
+
+  let currentQueue = [];
+  let wrongWords = [];
+  let currentIndex = 0;
+  let isReviewMode = false;
+  let isWeakListOpen = false;
+  let isQuestionAnswered = false;
+
+  // 配列をシャッフルする関数
+  function shuffle(array) {
+    return array.slice().sort(() => Math.random() - 0.5);
+  }
+
+  // 現在選択されているカテゴリーの用語リストを取得
+  function getFilteredList() {
+    if (currentCategory === "ALL") {
+      return wordList;
+    }
+    return wordList.filter(item => item.category === currentCategory);
+  }
+
+  // 習得数の表示を更新
+  function updateStats() {
+    const targetList = getFilteredList();
+    const masteredInCat = targetList.filter(item => masteredWords.includes(item.word)).length;
+    document.getElementById("mastered-count").textContent = `習得済み: ${masteredInCat} / ${targetList.length}用語`;
+  }
+
+  // 苦手一覧画面とクイズ画面の表示切り替え
+  function toggleWeakListView() {
+    isWeakListOpen = !isWeakListOpen;
+    const quizView = document.getElementById("quiz-view");
+    const weakView = document.getElementById("weak-list-view");
+    const toggleBtn = document.getElementById("toggle-view-btn");
+
+    if (isWeakListOpen) {
+      quizView.style.display = "none";
+      weakView.style.display = "block";
+      toggleBtn.textContent = "✏️ クイズに戻る";
+      renderWeakList();
+    } else {
+      weakView.style.display = "none";
+      quizView.style.display = "block";
+      toggleBtn.textContent = "📊 苦手一覧";
+    }
+  }
+
+  // 苦手用語ランキングの描画
+  function renderWeakList() {
+    const container = document.getElementById("weak-list-container");
+    const titleEl = document.getElementById("weak-list-title");
+
+    const weakItems = wordList
+      .filter(item => (wrongCounts[item.word] || 0) > 0)
+      .sort((a, b) => (wrongCounts[b.word] || 0) - (wrongCounts[a.word] || 0));
+
+    titleEl.textContent = `📊 苦手用語ランキング（${weakItems.length}件）`;
+    container.innerHTML = "";
+
+    if (weakItems.length === 0) {
+      container.innerHTML = `<p style="text-align:center; color:#666; padding:30px 0;">現在、間違えた用語はありません！<br>素晴らしいです！</p>`;
+      return;
+    }
+
+    weakItems.forEach((item, idx) => {
+      const count = wrongCounts[item.word];
+      const div = document.createElement("div");
+      div.className = "weak-item";
+      div.innerHTML = `
+        <div class="weak-item-top">
+          <div>
+            <span class="weak-cat-tag">${item.category}</span>
+            <span class="weak-word">${idx + 1}. ${item.word}</span>
+          </div>
+          <span class="weak-count-tag">誤答 ${count}回</span>
+        </div>
+        <div class="weak-answer">${item.answer}</div>
+        <div class="weak-tip">💡 ${item.tip}</div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  // フィルターやモード変更時の処理
+  function changeFilter() {
+    currentCategory = document.getElementById("category-select").value;
+    currentMode = document.getElementById("mode-select").value;
+    updateStats();
+    startNextSet();
+  }
+
+  // 学習記録のリセット
+  function resetProgress() {
+    if (confirm("習得済みデータと誤答回数履歴をすべてリセットして最初からやり直しますか？")) {
+      masteredWords = [];
+      wrongCounts = {};
+      localStorage.removeItem(MASTERED_STORAGE_KEY);
+      localStorage.removeItem(WRONG_COUNTS_STORAGE_KEY);
+      updateStats();
+      if (isWeakListOpen) {
+        renderWeakList();
+      }
+      startNextSet();
+    }
+  }
+
+  // 次のセットを開始（苦手用語の優先出題ロジック付き）
+  function startNextSet() {
+    const targetList = getFilteredList();
+
+    if (currentMode === "weak") {
+      const weakItems = targetList.filter(item => (wrongCounts[item.word] || 0) > 0);
+      if (weakItems.length === 0) {
+        showNoWeakWords();
+        return;
+      }
+      const sortedWeak = shuffle(weakItems).sort((a, b) => (wrongCounts[b.word] || 0) - (wrongCounts[a.word] || 0));
+      startQuiz(sortedWeak.slice(0, QUESTIONS_PER_ROUND), false);
+      return;
+    }
+
+    const unmastered = targetList.filter(item => !masteredWords.includes(item.word));
+    if (unmastered.length === 0) {
+      showAllComplete();
+      return;
+    }
+
+    const prioritized = shuffle(unmastered).sort((a, b) => (wrongCounts[b.word] || 0) - (wrongCounts[a.word] || 0));
+    const nextBatch = prioritized.slice(0, QUESTIONS_PER_ROUND);
+    startQuiz(nextBatch, false);
+  }
+
+  // 選択中カテゴリーからランダム復習
+  function startFreeRandomSet() {
+    const targetList = getFilteredList();
+    const nextBatch = shuffle(targetList).slice(0, QUESTIONS_PER_ROUND);
+    startQuiz(nextBatch, false);
+  }
+
+  // クイズの初期化・開始
+  function startQuiz(words, review = false) {
+    currentQueue = review ? shuffle(words) : words;
+    wrongWords = [];
+    currentIndex = 0;
+    isReviewMode = review;
+    updateStats();
+    document.getElementById("review-badge").style.display = isReviewMode ? "inline-block" : "none";
+    loadQuestion();
+  }
+
+  // 問題の読み込み
+  function loadQuestion() {
+    isQuestionAnswered = false;
+    document.getElementById("feedback-area").style.display = "none";
+
+    const q = currentQueue[currentIndex];
+    document.getElementById("progress").textContent = `問題 ${currentIndex + 1} / ${currentQueue.length}`;
+
+    const catBadge = document.getElementById("cat-badge");
+    catBadge.style.display = "inline-block";
+    catBadge.textContent = q.category;
+
+    const wCount = wrongCounts[q.word] || 0;
+    const wrongBadge = document.getElementById("wrong-badge");
+    if (wCount > 0) {
+      wrongBadge.style.display = "inline-block";
+      wrongBadge.textContent = `誤答 ${wCount}回`;
+    } else {
+      wrongBadge.style.display = "none";
+    }
+
+    let askReverse = false;
+    if (currentMode === "reverse") {
+      askReverse = true;
+    } else if (currentMode === "random" || currentMode === "weak") {
+      askReverse = Math.random() < 0.5;
+    }
+
+    const wordEl = document.getElementById("word");
+    let correctAnswer = "";
+    let otherOptions = [];
+
+    const sameCatOthers = wordList.filter(item => item.word !== q.word && item.category === q.category);
+    const diffCatOthers = wordList.filter(item => item.word !== q.word && item.category !== q.category);
+    const orderedDistractors = [...shuffle(sameCatOthers), ...shuffle(diffCatOthers)];
+
+    if (!askReverse) {
+      wordEl.className = "term-mode";
+      wordEl.textContent = q.word;
+      correctAnswer = q.answer;
+      otherOptions = orderedDistractors.map(item => item.answer);
+    } else {
+      wordEl.className = "desc-mode";
+      wordEl.textContent = q.answer;
+      correctAnswer = q.word;
+      otherOptions = orderedDistractors.map(item => item.word);
+    }
+
+    const randomWrongChoices = otherOptions.slice(0, 3);
+    const allChoices = shuffle([correctAnswer, ...randomWrongChoices]);
+
+    const choicesDiv = document.getElementById("choices");
+    choicesDiv.innerHTML = "";
+    allChoices.forEach((choice, index) => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.dataset.choice = choice;
+      btn.innerHTML = `<span class="key-num">${index + 1}</span><span>${choice}</span>`;
+      btn.onclick = () => checkAnswer(btn, choice, correctAnswer);
+      choicesDiv.appendChild(btn);
+    });
+  }
+  // 答え合わせ＆解説表示
+  function checkAnswer(selectedBtn, selected, correctAnswer) {
+    if (isQuestionAnswered) return;
+    isQuestionAnswered = true;
+
+    const buttons = document.querySelectorAll(".choice-btn");
+    buttons.forEach(b => {
+      b.disabled = true;
+      if (b.dataset.choice === correctAnswer) {
+        b.classList.add("correct-choice");
+      }
+    });
+
+    const q = currentQueue[currentIndex];
+    const resultEl = document.getElementById("result");
+
+    if (selected === correctAnswer) {
+      resultEl.textContent = "⭕ 正解！";
+      resultEl.style.color = "#2f855a";
+
+      if (!masteredWords.includes(q.word)) {
+        masteredWords.push(q.word);
+        localStorage.setItem(MASTERED_STORAGE_KEY, JSON.stringify(masteredWords));
+        updateStats();
+      }
+    } else {
+      selectedBtn.classList.add("wrong-choice");
+      resultEl.textContent = `❌ 不正解...`;
+      resultEl.style.color = "#c53030";
+      wrongWords.push(q);
+
+      wrongCounts[q.word] = (wrongCounts[q.word] || 0) + 1;
+      localStorage.setItem(WRONG_COUNTS_STORAGE_KEY, JSON.stringify(wrongCounts));
+    }
+
+    document.getElementById("tip-text").textContent = q.tip;
+    const nextBtn = document.getElementById("next-btn");
+    nextBtn.textContent = (currentIndex + 1 < currentQueue.length) ? "次の問題へ ➔ (Enter)" : "結果を見る ➔ (Enter)";
+    document.getElementById("feedback-area").style.display = "block";
+  }
+
+  // 「次の問題へ」ボタン押下時の処理
+  function goNextQuestion() {
+    currentIndex++;
+    if (currentIndex < currentQueue.length) {
+      loadQuestion();
+    } else {
+      finishRound();
+    }
+  }
+
+  // 1セット終わったときの処理
+  function finishRound() {
+    isQuestionAnswered = false;
+    const choicesDiv = document.getElementById("choices");
+    const wordEl = document.getElementById("word");
+    document.getElementById("feedback-area").style.display = "none";
+    choicesDiv.innerHTML = "";
+    wordEl.className = "term-mode";
+    document.getElementById("cat-badge").style.display = "none";
+    document.getElementById("wrong-badge").style.display = "none";
+
+    if (wrongWords.length > 0) {
+      wordEl.textContent = "復習タイム！";
+      document.getElementById("progress").textContent = `残り ${wrongWords.length} 問`;
+
+      const btn = document.createElement("button");
+      btn.className = "restart-btn";
+      btn.textContent = `間違えた ${wrongWords.length} 問を復習する (Enter)`;
+      btn.onclick = () => startQuiz(wrongWords, true);
+      choicesDiv.appendChild(btn);
+    } else {
+      if (currentMode === "weak") {
+        wordEl.textContent = "💪 苦手セット完了！";
+        document.getElementById("progress").textContent = "完了";
+        document.getElementById("review-badge").style.display = "none";
+
+        const btn = document.createElement("button");
+        btn.className = "restart-btn";
+        btn.textContent = "もう一度苦手用語を特訓する (Enter)";
+        btn.onclick = () => startNextSet();
+        choicesDiv.appendChild(btn);
+        return;
+      }
+
+      const targetList = getFilteredList();
+      const remaining = targetList.filter(item => !masteredWords.includes(item.word)).length;
+      if (remaining === 0) {
+        showAllComplete();
+        return;
+      }
+
+      wordEl.textContent = "🎉 セットクリア！";
+      document.getElementById("progress").textContent = `残り ${remaining} 用語`;
+      document.getElementById("review-badge").style.display = "none";
+
+      const btn = document.createElement("button");
+      btn.className = "restart-btn";
+      btn.textContent = `次の ${Math.min(QUESTIONS_PER_ROUND, remaining)} 問へ進む (Enter)`;
+      btn.onclick = () => startNextSet();
+      choicesDiv.appendChild(btn);
+    }
+  }
+
+  // 苦手用語が0件のときの画面
+  function showNoWeakWords() {
+    isQuestionAnswered = false;
+    const choicesDiv = document.getElementById("choices");
+    const wordEl = document.getElementById("word");
+    document.getElementById("feedback-area").style.display = "none";
+    choicesDiv.innerHTML = "";
+    document.getElementById("cat-badge").style.display = "none";
+    document.getElementById("wrong-badge").style.display = "none";
+    document.getElementById("review-badge").style.display = "none";
+
+    wordEl.className = "term-mode";
+    wordEl.textContent = "✨ 苦手用語はありません！";
+    document.getElementById("progress").textContent = "誤答履歴 0件";
+
+    const btn = document.createElement("button");
+    btn.className = "restart-btn";
+    btn.textContent = "通常モード（用語 → 説明）に戻る (Enter)";
+    btn.onclick = () => {
+      document.getElementById("mode-select").value = "normal";
+      changeFilter();
+    };
+    choicesDiv.appendChild(btn);
+  }
+
+  // 選択カテゴリーをすべて覚えきったときの画面
+  function showAllComplete() {
+    isQuestionAnswered = false;
+    const choicesDiv = document.getElementById("choices");
+    const wordEl = document.getElementById("word");
+    document.getElementById("feedback-area").style.display = "none";
+    choicesDiv.innerHTML = "";
+    document.getElementById("cat-badge").style.display = "none";
+    document.getElementById("wrong-badge").style.display = "none";
+    document.getElementById("review-badge").style.display = "none";
+
+    const catTitle = currentCategory === "ALL" ? "全75用語" : `【${currentCategory}】`;
+    wordEl.className = "term-mode";
+    wordEl.textContent = `🏆 ${catTitle} コンプリート！`;
+    document.getElementById("progress").textContent = "完了";
+
+    const freeBtn = document.createElement("button");
+    freeBtn.className = "restart-btn";
+    freeBtn.textContent = `この範囲からランダムに ${QUESTIONS_PER_ROUND} 問解く (Enter)`;
+    freeBtn.onclick = () => startFreeRandomSet();
+    choicesDiv.appendChild(freeBtn);
+
+    const resetBtn = document.createElement("button");
+    resetBtn.className = "sub-btn";
+    resetBtn.textContent = "全記録をリセットして最初からやる";
+    resetBtn.onclick = () => resetProgress();
+    choicesDiv.appendChild(resetBtn);
+  }
+
+  // ★PC用キーボードショートカット処理
+  document.addEventListener("keydown", (e) => {
+    if (isWeakListOpen) return;
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+
+    // 1〜4キーで選択肢をクリック
+    if (["1", "2", "3", "4"].includes(e.key) && !isQuestionAnswered) {
+      const idx = parseInt(e.key, 10) - 1;
+      const buttons = document.querySelectorAll(".choice-btn");
+      if (buttons[idx] && !buttons[idx].disabled) {
+        buttons[idx].click();
+      }
+    }
+
+    // EnterまたはSpaceキーで「次の問題へ」や「セット開始」をクリック
+    if (e.key === "Enter" || e.key === " ") {
+      const feedbackArea = document.getElementById("feedback-area");
+      if (feedbackArea.style.display === "block") {
+        e.preventDefault();
+        document.getElementById("next-btn").click();
+        return;
+      }
+
+      const restartBtn = document.querySelector("#choices .restart-btn");
+      if (restartBtn) {
+        e.preventDefault();
+        restartBtn.click();
+      }
+    }
+  });
+
+  // 初回起動処理
+  updateStats();
+  startNextSet();
+</script>
+
+</body>
+</html>
